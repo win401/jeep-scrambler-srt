@@ -1,0 +1,6 @@
+exports/
+work-log/
+.env*
+*.local
+README.md
+dist/

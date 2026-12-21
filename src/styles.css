@@ -1,0 +1,82 @@
+*{box-sizing:border-box;letter-spacing:0}
+body{font-family:Arial,"Apple SD Gothic Neo",sans-serif;color:#161718}
+main{--pad:3.4%;height:100dvh;overflow:hidden;position:relative;background:linear-gradient(#c9cbcd,#e4e5e6 35%,#f6f6f5 55%,#dadbdc 82%,#ebeced)}
+canvas{display:block;width:100%;height:100%;cursor:grab}
+canvas:active{cursor:grabbing}
+header,footer{position:absolute;left:var(--pad);right:var(--pad);display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+header{top:4%}
+.brand{font-size:38px;font-weight:1000;line-height:1;-webkit-text-stroke:1px;transform:scaleX(.93);transform-origin:left}
+sup{font:700 11px Arial;-webkit-text-stroke:0;vertical-align:top;display:inline-block;margin-top:5px}
+section{position:absolute;top:14%;left:var(--pad);pointer-events:none}
+b{font-size:12px;display:flex;align-items:center;gap:8px}
+b:before{content:'';width:23px;height:3px;background:#f95a0f;transform:skewX(-15deg)}
+h1{font:400 56px/1.15 Anton,sans-serif;transform:skewX(-8deg);margin:7px 0}
+em{font-style:normal;color:#ed5000}
+.closeup section,canvas.magnified~section{visibility:hidden}
+.closeup .brand,.closeup strong{color:white;text-shadow:0 1px 5px #0009}
+.closeup .paints button[aria-pressed=true]{outline-color:white}
+button{border:0;color:inherit;background:none;cursor:pointer;display:grid;place-items:center;transition:background-color .18s,color .18s}
+button:disabled{cursor:progress;opacity:.5}
+.tools,.paints div,nav{display:flex;align-items:center;gap:8px;pointer-events:auto}
+.tool{position:relative;width:42px;height:42px;border-radius:50%;background:#ffffff85;backdrop-filter:blur(10px)}
+.tool:hover,nav button:hover{background:white}
+.tool[aria-pressed=true],nav button[aria-pressed=true]{background:#171819;color:white}
+.tool:after{position:absolute;white-space:nowrap;background:#171819;color:white;font-size:12px;content:attr(data-tip);padding:6px 9px;border-radius:5px;opacity:0;pointer-events:none;top:calc(100% + 7px)}
+footer .tool:after{top:auto;bottom:calc(100% + 7px)}
+.tool:last-child:after{right:0}
+@media (hover:hover){.tool:hover:after{opacity:1}}
+i{width:1px;height:21px;background:#1113;margin:0 6px}
+footer{bottom:5%}
+nav{position:absolute;left:50%;transform:translateX(-50%);padding:5px;gap:1px;background:#ffffffaa;border-radius:32px;backdrop-filter:blur(14px);box-shadow:0 2px 8px #2221}
+nav button{border-radius:28px;font-weight:600;font-size:14px;min-width:63px;height:39px}
+.paints div{gap:13px}
+.paints button{width:27px;height:27px;border-radius:50%;box-shadow:inset -2px -3px 5px #0002,inset 2px 4px 6px #fff4}
+.paints button[aria-pressed=true]{outline:1.6px solid;outline-offset:3px}
+strong{display:block;font-size:13px;margin-bottom:13px}
+p{position:absolute;top:49%;text-align:center;width:100%;font-size:14px}
+@media(max-width:1080px),(max-height:740px){
+  main{--pad:22px}
+  h1{font-size:40px}
+  .brand{font-size:30px}
+  .tool{width:35px;height:35px}
+  .tools{gap:5px}
+  nav button{min-width:49px;font-size:13px;height:34px}
+  i{margin:0 3px}
+  .paints button{width:22px;height:22px}
+  b{font-size:10px}
+}
+@media(max-width:760px) and (orientation:portrait){
+  footer{padding-bottom:68px;bottom:4%}
+  nav{width:100%;bottom:0}
+  nav button{flex:1;min-width:0;height:38px}
+  section{top:16%}
+  h1{font-size:44px}
+}
+@media(max-width:375px){
+  main{--pad:13px}
+  .tool{width:32px;height:32px}
+  h1{font-size:36px}
+  .paints div{gap:9px}
+}
+@media(max-height:520px) and (orientation:landscape), (max-width:690px) and (orientation:landscape){
+  main{--pad:14px}
+  section{top:18%}
+  h1{font-size:27px}
+  nav button{min-width:37px;font-size:12px}
+  .tool{width:31px;height:31px}
+  strong,b{display:none}
+  .paints div{gap:9px}
+}
+@media(max-width:560px) and (orientation:landscape){
+  header .tools{gap:3px}
+  footer{padding-bottom:42px;bottom:2%}
+  nav{bottom:0;padding:3px}
+  nav button{height:29px}
+  section{display:none}
+}
+@media(max-height:510px) and (orientation:portrait){
+  section{display:none}
+  footer{padding-bottom:55px;bottom:2%}
+}
+.back{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;pointer-events:auto}
+@media(max-width:400px){.back{gap:5px}.back .brand{font-size:24px}}
