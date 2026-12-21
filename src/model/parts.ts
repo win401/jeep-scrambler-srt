@@ -35,14 +35,15 @@ export function materials() {
   function textured(color:number,roughness:number,strength:number){
     return new T.MeshStandardMaterial({color,roughness,normalMap,normalScale:new T.Vector2(strength,strength)})
   }
-  const paint = new T.MeshPhysicalMaterial({color:0xff6309,metalness:.28,roughness:.245,clearcoat:1,clearcoatRoughness:.069})
+  const paint = new T.MeshPhysicalMaterial({color:0xff6309,metalness:.42,roughness:.205,clearcoat:1,clearcoatRoughness:.105})
   const led = finish(0xf9faff,.19,.4)
   led.emissive.set(0xfff9ef)
   led.emissiveIntensity=3
   const glass = new T.MeshPhysicalMaterial({color:0x314347,roughness:.06,metalness:.54,transparent:true,opacity:.38,side:T.DoubleSide,depthWrite:false})
   const tail = finish(0x980b0b,.2,.36)
   tail.emissive.set(0xf40c00)
-  return {paint, led, glass, tail, steel:finish(0x9ca0a2,.3,.92), chrome:finish(0xdfe0df,.16,.94),
+  const windshield = new T.MeshPhysicalMaterial({color:0x243238,roughness:.085,metalness:.33,ior:1.52,transparent:true,opacity:.42,depthWrite:false})
+  return {paint, led, glass, windshield, tail, steel:finish(0x9ca0a2,.3,.92), chrome:finish(0xdfe0df,.16,.94),
     black:finish(0x151619,.44,.34), trim:textured(0x202124,.46,.23), dark:finish(0x060709,.76,0),
     tire:textured(0x242421,.68,.41), lugs:textured(0x292925,.73,.28), leather:textured(0x211f1e,.56,.3),
     fabric:textured(0x353432,.84,.68), graphite:finish(0x39393b,.32,.78), bronze:finish(0x806650,.435,.8),
@@ -154,7 +155,7 @@ export function batch(g:T.Group){
         if(Math.abs(n.z)<.91 || y<.56 || y>1.57)continue
         const x=position.getX(i)
         n.x+=.021*sin(3*x)
-        n.y+=.19*(y-1.05)+.025*cos(4*x)
+        n.y+=.38*(y-1.05)+.035*cos(4*x)
         n.normalize()
         normal.setXYZ(i,n.x,n.y,n.z)
       }

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {trail} from './trail'
-import {campsite,weathering} from './details'
+import {campsite} from './details'
 import {dustTrail} from './dust'
 import {createRig} from './rig'
 import {axles,trackHalf} from './model/wheels'
@@ -34,12 +34,13 @@ export function drive(canvas:HTMLCanvasElement){
   function invalidate(){
     if(!raf)raf=requestAnimationFrame(draw)
   }
-  const rig=createRig(canvas,invalidate)
+  const desert=new T.TextureLoader().load(new URL('./dusk.webp',import.meta.url).href,invalidate)
+  desert.colorSpace=T.SRGBColorSpace
+  const rig=createRig(canvas,invalidate,desert)
   const {renderer,camera,scene,key,rim,glow,p,car,left,right,rear}=rig
   const stage=canvas.parentElement!
   let road:ReturnType<typeof trail>|undefined
   const kit=campsite(car,p)
-  weathering(p)
   const lOrigin=left.position.clone(),rOrigin=right.position.clone()
   const bulbs=scene.children.filter(o=>o instanceof T.Sprite)
   const wheels=car.children.filter(obj=>obj.name.endsWith(' wheel'))
@@ -53,9 +54,7 @@ export function drive(canvas:HTMLCanvasElement){
   const dayRim=new T.Color(0xff9f49),moonRim=new T.Color(0x8dbeff)
   key.position.set(-4,5,4)
   rim.position.set(4,2,-3)
-  p.paint.color.set(0xff5a00)
-  p.glass.opacity=.57
-  p.glass.color.set(0x29272b)
+  p.paint.color.set(0xf75b0a)
   let w=0,h=0,section=0,mx=0,my=0,px=0,py=0,headlights=true,flipped=false
   let cruise=0,doorAngle=0,seatAngle=0,lastSection=-1
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -97,6 +96,7 @@ export function drive(canvas:HTMLCanvasElement){
     camera.fov=2*Math.atan(span*h/(2*w*distance))*180/Math.PI
     camera.setViewOffset(w,h,(.5-u)*w,(.5-v)*h,w,h)
     const night=smoothstep(section,5.16,5.96)
+    rig.sunset.value=1-night
     const hero=1-smoothstep(section,.075,.185)
     stage.style.setProperty('--hero',hero>0?'1':'0')
     stage.style.setProperty('--wipe',(110-120*hero)+'%')
@@ -119,7 +119,7 @@ export function drive(canvas:HTMLCanvasElement){
     key.intensity=lerp(1.83,.55,night)
     rim.color.lerpColors(dayRim,moonRim,night)
     rim.intensity=lerp(4.35,2.6,night)
-    scene.environmentIntensity=lerp(.62,.19,night)
+    scene.environmentIntensity=lerp(.81,.23,night)
     renderer.toneMappingExposure=lerp(.96,.81,night)
     const beam=headlights?1:1-Math.exp(-((section-1)**2)*19)
     bulbs.forEach((lamp,i)=>lamp.position.set(-2.229-explode*.57,1.17+.042*explode,(i?1:-1)*(.574+explode*.108)))
@@ -179,6 +179,6 @@ export function drive(canvas:HTMLCanvasElement){
     point(x:number,y:number){if(!reduced.matches){mx=x;my=y;invalidate()}},
     lights(on:boolean){headlights=on;invalidate()},
     flip(on:boolean){flipped=on;invalidate()},
-    dispose(){observer.disconnect();cancelAnimationFrame(raf);road?.dispose();dust.dispose();rig.dispose()}
+    dispose(){observer.disconnect();cancelAnimationFrame(raf);road?.dispose();dust.dispose();desert.dispose();rig.dispose()}
   }
 }

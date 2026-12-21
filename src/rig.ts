@@ -5,12 +5,17 @@ import {body,door} from './model/body'
 import {runningGear,axles,trackHalf} from './model/wheels'
 import {nose,tailgate} from './model/ends'
 import {cabin} from './model/cabin'
+import {weathering} from './details'
 
-// HDR light tent: broad ceiling, strip softboxes and dark flags reflected in the paint.
+// Keep a distant, irregular ridgeline in the reflected sky even after PMREM filtering.
 function lightTent(renderer:T.WebGLRenderer,sky:T.DataTexture){
   const {width,height}=sky.image
   const pixels=sky.image.data as unknown as Float32Array
   const data=new Float32Array(width*height*4)
+  const ridge=Array.from({length:width},(_,j)=>{
+    const a=(j/width-.5)*2*PI
+    return .052+.034*sin(7*a)+.011*sin(29*a)+.007*sin(62*a)+.068*Math.max(0,cos(5*a))**6
+  })
   for(let i=0;i<height;i++){
     const b=(i/height-.5)*PI
     const y=sin(b)
@@ -34,10 +39,13 @@ function lightTent(renderer:T.WebGLRenderer,sky:T.DataTexture){
       const k=4*(i*width+j)
       const source=4*((height-i-1)*width+(j+312)%width)
       // Clamp the HDR sun: its direct contribution comes from the shadow-casting key light.
-      const scale=1.46*Math.min(1,8/(pixels[source+1]+.001))
-      data[k]=v*.23+pixels[source]*scale
-      data[k+1]=v*.24+pixels[source+1]*scale
-      data[k+2]=v*.26+pixels[source+2]*scale
+      const rise=y-ridge[j]
+      const terrain=y<0?.46+.36*(-y):rise<0?.095:1
+      const haze=rise>0?Math.exp(-rise*11)*(.98+.48*cos(3*a)):0
+      const scale=1.53*Math.min(1,8/(pixels[source+1]+.001))*terrain
+      data[k]=v*.17+pixels[source]*scale+haze*2.8
+      data[k+1]=v*.18+pixels[source+1]*scale+haze*1.84
+      data[k+2]=v*.2+pixels[source+2]*scale+haze*1.05
       data[k+3]=1
     }
   }
@@ -69,13 +77,15 @@ function contact(){
     c.fillRect(-1,-1,2,2)
     c.restore()
   }
-  shade(.23,-.19,3.61,1.81,.48)
+  shade(.23,-.19,3.4,1.71,.41)
+  shade(0,.02,2.47,1.19,.63)
   shade(0,0,3.22,1.55,.8)
   shade(-.16,.04,2.81,1.032,.72)
   for(const x of axles){
     shade(x,0,1.28,1.23,.68)
     for(const z of [-trackHalf,trackHalf]){
-      shade(x,z,.721,.406,.65)
+      shade(x,z,.655,.37,.68)
+      shade(x,z,.31,.23,1)
       shade(x,z,.422,.293,1)
       shade(x,z,.274,.218,1)
       shade(x,z,.184,.195,1)
@@ -89,7 +99,7 @@ function contact(){
   return shadow
 }
 
-export function createRig(canvas:HTMLCanvasElement,request:()=>void){
+export function createRig(canvas:HTMLCanvasElement,request:()=>void,desert?:T.Texture){
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'})
   renderer.toneMapping=T.NeutralToneMapping
   renderer.toneMappingExposure=1.05
@@ -133,6 +143,8 @@ export function createRig(canvas:HTMLCanvasElement,request:()=>void){
   const car=new T.Group()
   car.name='Scrambler SRT Concept'
   const p=materials()
+  const sunset=new T.Uniform(1)
+  weathering(p,desert?{map:desert,sunset}:undefined)
   runningGear(car,p)
   body(car,p)
   const face=nose(car,p)
@@ -153,7 +165,7 @@ export function createRig(canvas:HTMLCanvasElement,request:()=>void){
     }
     sky.dispose()
   })
-  return {renderer,scene,camera,key,rim,glow,car,p,rear,left,right,face,hinge,
+  return {renderer,scene,camera,key,rim,glow,car,p,rear,left,right,face,hinge,sunset,
     dispose(){
       scene.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();o.material.map?.dispose();o.material.normalMap?.dispose();o.material.dispose()}})
       glowMap.dispose()

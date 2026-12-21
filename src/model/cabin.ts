@@ -121,7 +121,7 @@ export function cabin(root:T.Group,p:Palette){
   const glass=group(cab,'Screen',[-.558,1.697,0])
   glass.scale.y=.909
   glass.rotation.z=-.467
-  box(glass,p.glass,[0,0,0],[.012,.552,1.394],.005)
+  box(glass,p.windshield,[0,0,0],[.012,.552,1.394],.005)
   for(const s of sides){
     box(glass,p.paint,[0,s*.312,0],[.086,.062,1.527],.025)
     box(glass,p.paint,[0,0,s*.739],[.084,.67,.065],.024)

@@ -7,6 +7,8 @@ function projector(g:T.Group,p:Palette,s:number){
   disc(lamp,p.bronze,[0,0,.018],.108,.027,64)
   disc(lamp,p.dark,[0,0,.035],.104,.018,64)
   ring(lamp,p.black,[0,0,.044],.102,.005)
+  ring(lamp,p.chrome,[0,0,.049],.096,.0016,72)
+  ring(lamp,p.graphite,[0,0,.05],.092,.002,72)
   for(const side of sides){
     for(let j=0;j<4;j++){
       const x=side*(.037+j*.012)
@@ -42,6 +44,9 @@ function grille(g:T.Group,p:Palette){
     const slot=group(g,'Sharknose slot',[i*.127,1.13,.106-.00075*i*i])
     const rail:XY[]=[[-.056,-.161],[-.052,-.145],[.013,.037],[.015,.059],[-.013,.148],[-.018,.155]]
     box(slot,p.dark,[0,-.006,-.081],[.127,.328,.022],.01)
+    // Recessed cooling fins behind the forward vanes.
+    for(let j=-10;j<=10;j++)box(slot,p.graphite,[0,j*.0136,-.064],[.112,.002,.006])
+    for(const x of [-.042,-.014,.014,.042])box(slot,p.trim,[x,0,-.06],[.003,.287,.004])
     for(const s of sides){
       const post=group(slot,'Frame',[s*.059,0,0])
       post.rotation.y=-PI/2
@@ -55,8 +60,8 @@ function grille(g:T.Group,p:Palette){
       const fin=group(slot,'Vane',[k*.029,0,-.006])
       fin.rotation.y=-PI/2
       panel(fin,coated,[[-.068,-.148],[-.042,-.148],[.009,.032],[.011,.054],[-.013,.147],[-.073,.147]],0,.003,.001)
-      rod(fin,p.bronze,[-.042,-.148,0],[.011,.045,0],.0028,8)
-      rod(fin,p.bronze,[.011,.045,0],[-.013,.147,0],.0028,8)
+      rod(fin,p.steel,[-.042,-.148,0],[.011,.045,0],.0023,8)
+      rod(fin,p.steel,[.011,.045,0],[-.013,.147,0],.0023,8)
     }
     box(slot,p.black,[0,.154,-.045],[.128,.019,.068],.007)
     box(slot,p.trim,[0,-.153,-.048],[.113,.018,.038],.005)

@@ -27,6 +27,12 @@ function flare(g:T.Group,p:Palette,x:number,s:number){
   if(front){
     // Continue the dark rubber edge around the forward cut of the flare.
     box(g,p.trim,[x-.57,1.025,s*.929],[.023,.041,.313],.01).rotation.x=s*.098
+    const marker=group(g,'Corner marker',[x-.582,1.026,s*.937])
+    marker.rotation.x=s*.098
+    box(marker,p.dark,[0,0,0],[.012,.031,.266],.005)
+    box(marker,p.amber,[-.006,0,s*.09],[.009,.022,.076],.004)
+    box(marker,p.steel,[-.006,0,-s*.041],[.009,.018,.176],.004)
+    for(let i=0;i<9;i++)box(marker,p.copper,[-.011,0,s*(.057+i*.008)],[.002,.018,.002])
   }
   const liner=outline.map(([u,y]):XY=>[x+u,y-.011])
   panel(g,p.dark,[...liner,[x+.35,.748],[x-.318,.752],[x-.504,.934]],s*.792,.056,.004)
@@ -72,6 +78,11 @@ function hood(parent:T.Group,p:Palette){
     box(latch,p.black,[0,0,0],[.075,.145,.038],.012).rotation.z=-.13
     box(latch,p.graphite,[0,.018,s*.019],[.043,.079,.011],.005)
     disc(latch,p.steel,[0,-.042,s*.026],.011,.012)
+    rod(latch,p.steel,[-.032,.046,s*.024],[.032,.046,s*.024],.006,10)
+    for(const x of [-.026,.026]){
+      rod(latch,p.graphite,[x,-.037,s*.026],[x,.046,s*.024],.005,8)
+      disc(latch,p.steel,[x,.066,s*.019],.005,.005,6)
+    }
     box(g,p.black,[-1.082,1.429,s*.405],[.181,.021,.061],.009)
     rod(g,p.graphite,[-1.041,1.442,s*.405-.049],[-1.041,1.442,s*.405+.049],.017)
     box(g,p.black,[-.796,1.422,s*.404],[.113,.008,.471],.003)
@@ -105,6 +116,14 @@ function side(g:T.Group,p:Palette,s:number){
   panel(g,p.paint,bed,s*.77,.113,.013)
   box(g,p.paint,[1.501,1.423,s*.758],[1.596,.082,.158],.019).rotation.z=.015
   box(g,p.black,[1.5,1.413,s*.697],[1.55,.051,.044],.012).rotation.z=.015
+  const rail=group(g,'Bed cap',[1.55,1.468,s*.76])
+  rail.rotation.z=.018
+  box(rail,p.trim,[0,0,0],[1.411,.018,.141],.007)
+  for(const x of [-.59,.59]){
+    box(rail,p.black,[x,.009,0],[.145,.012,.083],.005)
+    for(const u of [-.056,.056])disc(rail,p.steel,[x+u,.016,0],.006,.004,6).rotation.x=0
+    tube(rail,p.graphite,[[x-.039,.014,0],[x-.03,.039,0],[x+.03,.039,0],[x+.039,.014,0]],.006,16,8)
+  }
   const pillar:XY[]=[[.431,1.439],[.407,1.911],[.425,1.974],[.485,1.993],[.63,1.995],[.689,1.974],[.729,1.909],[.839,1.513],[.885,1.444]]
   panel(g,p.paint,pillar,s*.831,.113,.023).rotation.x=-s*.05
   box(g,p.trim,[.475,1.673,s*.67],[.081,.603,.098],.027)
@@ -119,6 +138,11 @@ function side(g:T.Group,p:Palette,s:number){
     disc(g,p.dark,[2.153,1.236,.846],.099,.025)
     disc(g,p.graphite,[2.153,1.236,.863],.081,.012)
     ring(g,p.black,[2.153,1.236,.87],.074,.008)
+    ring(g,p.graphite,[2.153,1.236,.861],.093,.004)
+    for(let i=0;i<8;i++){
+      const angle=PI*(i+.5)/4
+      disc(g,p.steel,[2.153+.087*Math.cos(angle),1.236+.087*Math.sin(angle),.861],.004,.006,6)
+    }
     box(g,p.black,[2.153,1.236,.879],[.101,.025,.018],.008)
   }
 }
@@ -143,16 +167,23 @@ export function door(root:T.Group,p:Palette,s:number){
   for(const y of [.844,1.24]){
     box(g,p.paint,[-.59,y,s*.842],[.129,.055,.022],.008)
     rod(g,p.paint,[-.655,y-.045,s*.845],[-.655,y+.045,s*.845],.017)
-    for(const x of [-.612,-.558])disc(g,p.graphite,[x,y,s*.856],.006,.006,8)
+    for(const dy of [-.032,.032])rod(g,p.black,[-.655,y+dy-.002,s*.845],[-.655,y+dy+.002,s*.845],.018)
+    rod(g,p.steel,[-.655,y+.045,s*.845],[-.655,y+.05,s*.845],.011,8)
+    for(const x of [-.612,-.558]){
+      disc(g,p.graphite,[x,y,s*.855],.009,.004,16)
+      disc(g,p.steel,[x,y,s*.858],.006,.004,6)
+      disc(g,p.dark,[x,y,s*.861],.003,.002,6)
+    }
   }
   box(g,p.dark,[.239,1.22,s*.837],[.229,.056,.018],.01)
   for(const x of [.15,.324])box(g,p.black,[x,1.22,s*.852],[.04,.053,.061],.014)
   box(g,p.trim,[.237,1.224,s*.878],[.218,.042,.038],.015)
   disc(g,p.steel,[.319,1.224,s*.899],.009,.005,10)
+  box(g,p.dark,[.319,1.224,s*.902],[.002,.011,.002])
   tube(g,p.black,[[-.583,1.357,s*.819],[-.578,1.369,s*.949],[-.559,1.404,s*.983],[-.564,1.481,s*.988]],.027)
   box(g,p.trim,[-.564,1.506,s*.988],[.13,.204,.246],.039)
   box(g,p.black,[-.506,1.506,s*.988],[.035,.19,.226],.017)
-  box(g,p.steel,[-.486,1.506,s*.988],[.011,.16,.196],.005)
+  box(g,p.chrome,[-.486,1.506,s*.988],[.011,.16,.196],.005)
   batch(g)
   return hinge
 }

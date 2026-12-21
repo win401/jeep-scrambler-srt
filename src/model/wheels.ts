@@ -7,9 +7,9 @@ function sidewall(){
   const c=canvas.getContext('2d')!
   c.translate(768,768)
   c.textAlign='center'
-  c.fillStyle='#101011'
-  c.shadowColor='#636363'
-  c.shadowOffsetY=2
+  c.fillStyle='#353535'
+  c.shadowColor='#797671'
+  c.shadowOffsetY=-2
   function arc(s:string,start:number,size:number,r:number,step:number){
     c.font='italic 900 '+size+'px Arial'
     for(const [i,ch] of [...s].entries()){
@@ -188,7 +188,7 @@ export function runningGear(root:T.Group,p:Palette){
     box(frame,p.black,[.118,.565,s*.47],[3.916,.117,.096],.018)
     for(const x of axles){
       const wheel=unit.clone()
-      wheel.position.set(x,.475,s*trackHalf)
+      wheel.position.set(x,.463,s*trackHalf)
       wheel.rotation.y=s===1?0:PI
       wheel.name=(x<0?'Front':'Rear')+(s>0?' left wheel':' right wheel')
       root.add(wheel)
