@@ -6,9 +6,12 @@ body{margin:0}
 .desert,.camp,.panorama,.cut,.cockpit,.terrain,.hero-car{position:absolute;pointer-events:none}
 .desert,.camp,.cut{inset:0}
 .desert,.cockpit{display:none}
+.stage:not([data-night]) :is(.camp,.stars),.stage:not([data-road]) .terrain{display:none}
+.stage[data-road]:not([data-pov]) .cockpit{display:block;visibility:hidden}
+.stage:not([data-ready]):not(.scene-0) .poster{display:none}
 [data-pov] :is(.desert,.cockpit){display:block}
-.desert{background:url(./dusk.png) 68% top / 104% 66% no-repeat,#9b4826;inset:0 -7%;transform:translateX(var(--bend))}
-.cockpit{bottom:-5%;left:50%;height:90%;width:max(105%,128dvh);background:center / 100% 100% no-repeat url(./cpit.png);transform-origin:50% 92%;transform:translate(-50%,var(--shake)) rotate(var(--steer))}
+.desert{background:url(./dusk.webp) 68% top / 104% 66% no-repeat,#9b4826;inset:0 -7%;transform:translateX(var(--bend))}
+.cockpit{bottom:-5%;left:50%;height:90%;width:max(105%,128dvh);background:center / 100% 100% no-repeat url(./cpit.webp);transform-origin:50% 92%;transform:translate(-50%,var(--shake)) rotate(var(--steer))}
 .stage:is([data-pov],.scene-4,.scene-2.driving) .shade{background:linear-gradient(#070503b0,transparent 21%,transparent 77%,#030407b0)}
 .cut{background:linear-gradient(110deg,#481c0c,#e88a46 58%,#ffe0ac);opacity:var(--cut,0);mix-blend-mode:screen}
 .stage[data-pov] .meter{padding:6px 12px;border-radius:3px;background:#0604018c;backdrop-filter:blur(7px)}
@@ -17,12 +20,12 @@ body{margin:0}
 .meter small{font:700 12px Arial}
 .meter button{margin-left:9px;width:43px;height:43px;border-radius:50%;border:1px solid #fff9;background:#150e0a88}
 .meter button:hover{background:#070605dd}
-.terrain{opacity:var(--chase,0);font:400 208px/.99 Anton;white-space:nowrap;left:50%;top:15%;transform:translateX(calc(-50% + var(--drift,0%))) skew(-8deg);background:linear-gradient(#fff4dfdb,#ffe5bd70),url(./trailbed.png) center / cover;background-clip:text;color:transparent}
+.terrain{opacity:var(--chase,0);font:400 208px/.99 Anton;white-space:nowrap;left:50%;top:15%;transform:translateX(calc(-50% + var(--drift,0%))) skew(-8deg);background:linear-gradient(#fff4dfdb,#ffe5bd70),url(./trailbed.webp) center / cover;background-clip:text;color:transparent}
 .poster{position:absolute;inset:0;pointer-events:none;opacity:var(--hero);mask-image:linear-gradient(to right,transparent calc(var(--wipe,-10%) - 3%),black calc(var(--wipe,-10%) + 3%))}
 .poster+canvas{mask-image:linear-gradient(to right,black calc(var(--wipe,-10%) - 3%),transparent calc(var(--wipe,-10%) + 3%))}
 .hero-car{width:var(--hero-width);aspect-ratio:1672/941;left:var(--hero-x);top:var(--hero-y);transform:translate(-50%,-50%);isolation:isolate;animation:arrive 1.5s ease-out both}
 @keyframes arrive{from{filter:brightness(1.6) sepia(.5);opacity:0;translate:2% 0}to{filter:none;translate:0 0}}
-.hero-car div{position:absolute;inset:0;background:url(./jeepfilm.png) center/contain no-repeat;clip-path:polygon(0 0,100% 0,100% 100%,31% 100%,31% 94%,25% 94%,25% 100%,0 100%);filter:contrast(1.08) brightness(.91) saturate(1.14)}
+.hero-car div{position:absolute;inset:0;background:url(./jeepfilm.webp) center/contain no-repeat;clip-path:polygon(0 0,100% 0,100% 100%,31% 100%,31% 94%,25% 94%,25% 100%,0 100%);filter:contrast(1.08) brightness(.91) saturate(1.14)}
 .hero-car:before,.hero-car:after{content:"";position:absolute;inset:0 -10% -11%;z-index:-1}
 .hero-car:before{background:radial-gradient(ellipse 14% 5% at 42.3% 89.45%,#0d0603 25%,transparent),radial-gradient(ellipse 12% 4.5% at 82% 76%,#0c0603 30%,transparent),radial-gradient(ellipse 14% 5% at 19% 80%,#0e0603 25%,transparent)}
 .hero-car:after{background:radial-gradient(ellipse 50% 18% at 47% 72%,#060201 36%,#100602cc 64%,transparent);transform:skewY(-4deg)}
@@ -32,7 +35,7 @@ body{margin:0}
 .stage .repeat{position:absolute;left:50%;bottom:14%;transform:translateX(-50%);gap:9px;font-size:14px;font-weight:700;color:white;text-shadow:0 2px 5px #000}
 .stage .repeat:hover{color:var(--orange)}
 .camp{opacity:var(--camp,0);background:#060a13;transform:scale(var(--zoom,1));transform-origin:50% 68%}
-.panorama{inset:0;background:url(./campnight.png) center/100% 100% no-repeat}
+.panorama{inset:0;background:url(./campnight.webp) center/100% 100% no-repeat}
 .finale{position:absolute;top:16%;left:4%;width:92%;text-align:center;pointer-events:none;opacity:var(--end);transform:translateY(calc((1 - var(--end))*28px))}
 .finale h2{font:400 84px/1 Anton;margin:0;text-shadow:0 3px 18px #0004}
 .stage .finale p{max-width:none;color:white;margin:18px auto 0;font-size:17px}
@@ -49,7 +52,7 @@ body{margin:0}
  .desert{background-size:auto 68%}
  .cockpit{height:72%;width:122dvh;bottom:-2%}
  .terrain{font-size:82px;top:31%}
- .camp{background:linear-gradient(#05091611,#03050a 86%),url(./campnight.png) center top/auto 128% no-repeat}
+ .camp{background:linear-gradient(#05091611,#03050a 86%),url(./campnight.webp) center top/auto 128% no-repeat}
  .panorama{width:150%;height:min(100%,106vw);top:max(0px,calc(70% - 74.2vw));left:-29%;mask-image:linear-gradient(transparent,#000 32%,#000 86%,transparent)}
  .finale{top:19%}
  .finale h2{font-size:54px}

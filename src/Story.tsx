@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react'
 import {ArrowDown,ArrowLeft,ArrowRight,ArrowUp,Box,Lightbulb,Maximize,Minimize,RotateCcw,Rotate3d,Gauge,Play,Pause,Menu,X} from 'lucide-react'
-import {drive} from './drive'
+import type {drive} from './drive'
 import {soundtrack} from './sound'
 import './story.css'
 import './film.css'
@@ -53,8 +53,14 @@ export default function Story(){
   useEffect(()=>{
     const el=stage.current!
     const motion=matchMedia('(prefers-reduced-motion: reduce)')
-    try{engine.current=drive(canvas.current!)}
-    catch(e){console.error(e);setError(true)}
+    let disposed=false
+    // Let the opening image paint independently of the vehicle geometry and environment.
+    import('./drive').then(({drive})=>{
+      if(disposed)return
+      engine.current=drive(canvas.current!)
+      engine.current.move(progress.current)
+      el.toggleAttribute('data-ready',true)
+    }).catch(e=>{if(!disposed){console.error(e);setError(true)}})
     const air=atmosphere(el.querySelector<HTMLCanvasElement>('.air')!)
     const speed=el.querySelector('output')!
     let frame=0,now=0,goal=0,index=stopIndex(),previous=0
@@ -70,6 +76,8 @@ export default function Story(){
       const close=now>6.51
       cabin(pov)
       end(close)
+      if(now>1.2&&now<4.7)el.setAttribute('data-road','')
+      if(now>4.15)el.setAttribute('data-night','')
       el.toggleAttribute('data-pov',pov)
       el.toggleAttribute('data-arrived',close)
       const transition=Math.min(Math.abs(now-2.49),Math.abs(now-3.94))
@@ -139,6 +147,7 @@ export default function Story(){
       document.removeEventListener('fullscreenchange',fullscreen)
       cancelAnimationFrame(frame)
       cancelAnimationFrame(ride.current)
+      disposed=true
       air.dispose()
       engine.current?.dispose()
       audio.current?.close()

@@ -4,3 +4,4 @@ work-log/
 *.local
 README.md
 dist/
+src/*.png

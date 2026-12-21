@@ -37,7 +37,7 @@ export function drive(canvas:HTMLCanvasElement){
   const rig=createRig(canvas,invalidate)
   const {renderer,camera,scene,key,rim,glow,p,car,left,right,rear}=rig
   const stage=canvas.parentElement!
-  const road=trail(invalidate)
+  let road:ReturnType<typeof trail>|undefined
   const kit=campsite(car,p)
   weathering(p)
   const lOrigin=left.position.clone(),rOrigin=right.position.clone()
@@ -69,7 +69,8 @@ export function drive(canvas:HTMLCanvasElement){
     py=lerp(py,my,ease)
     const inCab=section>=2.49&&section<3.94
     const follow=Math.abs(px-mx)+Math.abs(py-my)>.001
-    if(inCab){
+    if(!road&&section>1.2&&section<3.94)road=trail(invalidate)
+    if(inCab&&road){
       canvas.style.opacity="1"
       stage.style.setProperty("--hero","0")
       stage.style.setProperty("--wipe","110%")
@@ -178,6 +179,6 @@ export function drive(canvas:HTMLCanvasElement){
     point(x:number,y:number){if(!reduced.matches){mx=x;my=y;invalidate()}},
     lights(on:boolean){headlights=on;invalidate()},
     flip(on:boolean){flipped=on;invalidate()},
-    dispose(){observer.disconnect();cancelAnimationFrame(raf);road.dispose();dust.dispose();rig.dispose()}
+    dispose(){observer.disconnect();cancelAnimationFrame(raf);road?.dispose();dust.dispose();rig.dispose()}
   }
 }

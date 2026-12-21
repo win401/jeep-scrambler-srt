@@ -13,7 +13,7 @@ function height(x:number,s:number){
 export function trail(ready:()=>void){
   const scene=new T.Scene()
   const camera=new T.PerspectiveCamera(63,1,.045,130)
-  const map=new T.TextureLoader().load(new URL('./trailbed.png',import.meta.url).href,ready)
+  const map=new T.TextureLoader().load(new URL('./trailbed.webp',import.meta.url).href,ready)
   map.colorSpace=T.SRGBColorSpace
   map.wrapS=map.wrapT=T.RepeatWrapping
   map.anisotropy=8
