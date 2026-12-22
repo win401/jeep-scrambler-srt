@@ -1,3 +1,4 @@
+import {wingMirror,type Mirrors} from './mirrors'
 import * as T from 'three'
 import {axles} from './wheels'
 import {batch,box,disc,group,label,panel,PI,ring,rod,sides,skin,tube,type Palette,type XY,type XYZ} from './parts'
@@ -147,7 +148,7 @@ function side(g:T.Group,p:Palette,s:number){
   }
 }
 
-export function door(root:T.Group,p:Palette,s:number){
+export function door(root:T.Group,p:Palette,s:number,feed:Mirrors){
   const hinge=group(root,s===1?'Driver door':'Passenger door',[-.663,.63,s*.842])
   const g=group(hinge,'Shell',[.663,-.63,-s*.842])
   const shape:XY[]=[[-.647,.737],[-.647,1.428],[.385,1.428],[.386,.937],[.371,.863],[.34,.803],[.282,.747],[.207,.709],[.119,.693],[-.554,.676],[-.604,.684],[-.633,.703]]
@@ -180,10 +181,7 @@ export function door(root:T.Group,p:Palette,s:number){
   box(g,p.trim,[.237,1.224,s*.878],[.218,.042,.038],.015)
   disc(g,p.steel,[.319,1.224,s*.899],.009,.005,10)
   box(g,p.dark,[.319,1.224,s*.902],[.002,.011,.002])
-  tube(g,p.black,[[-.583,1.357,s*.819],[-.578,1.369,s*.949],[-.559,1.404,s*.983],[-.564,1.481,s*.988]],.027)
-  box(g,p.trim,[-.564,1.506,s*.988],[.13,.204,.246],.039)
-  box(g,p.black,[-.506,1.506,s*.988],[.035,.19,.226],.017)
-  box(g,p.chrome,[-.486,1.506,s*.988],[.011,.16,.196],.005)
+  wingMirror(g,p,feed,s)
   batch(g)
   return hinge
 }
