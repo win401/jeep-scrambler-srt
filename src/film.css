@@ -1,17 +1,15 @@
 :root{scroll-snap-type:none;overflow-anchor:none}
 body{margin:0}
-.stage{overflow:clip;overflow-anchor:none;--hero:1;--hero-x:67.6%;--hero-y:59.8%;--hero-width:55%;--bend:0%;--shake:0%;--steer:0deg}
+.stage{overflow:clip;overflow-anchor:none;--hero:1;--hero-x:67.6%;--hero-y:59.8%;--hero-width:55%;--bend:0%;}
 .horizon{animation:sky 33s ease-in-out infinite alternate}
 @keyframes sky{to{translate:1% 0;scale:1.045}}
-.desert,.camp,.panorama,.cut,.cockpit,.terrain,.hero-car{position:absolute;pointer-events:none}
+.desert,.camp,.panorama,.cut,.terrain,.hero-car{position:absolute;pointer-events:none}
 .desert,.camp,.cut{inset:0}
-.desert,.cockpit{display:none}
+.desert{display:none}
 .stage:not([data-night]) :is(.camp,.stars),.stage:not([data-road]) .terrain{display:none}
-.stage[data-road]:not([data-pov]) .cockpit{display:block;visibility:hidden}
 .stage:not([data-ready]):not(.scene-0) .poster{display:none}
-[data-pov] :is(.desert,.cockpit){display:block}
+[data-pov] .desert{display:block}
 .desert{background:url(./dusk.webp) 68% top / 104% 66% no-repeat,#9b4826;inset:0 -7%;transform:translateX(var(--bend))}
-.cockpit{bottom:-5%;left:50%;height:90%;width:max(105%,128dvh);background:center / 100% 100% no-repeat url(./cpit.webp);transform-origin:50% 92%;transform:translate(-50%,var(--shake)) rotate(var(--steer))}
 .stage:is([data-pov],.scene-4,.scene-2.driving) .shade{background:linear-gradient(#070503b0,transparent 21%,transparent 77%,#030407b0)}
 .cut{background:linear-gradient(110deg,#481c0c,#e88a46 58%,#ffe0ac);opacity:var(--cut,0);mix-blend-mode:screen}
 .stage[data-pov] .meter{padding:6px 12px;border-radius:3px;background:#0604018c;backdrop-filter:blur(7px)}
@@ -50,7 +48,6 @@ body{margin:0}
 @media(max-aspect-ratio:102/100){
  .stage{--hero-width:88%;--hero-x:49%;--hero-y:69.7%}
  .desert{background-size:auto 68%}
- .cockpit{height:72%;width:122dvh;bottom:-2%}
  .terrain{font-size:82px;top:31%}
  .camp{background:linear-gradient(#05091611,#03050a 86%),url(./campnight.webp) center top/auto 128% no-repeat}
  .panorama{width:150%;height:min(100%,106vw);top:max(0px,calc(70% - 74.2vw));left:-29%;mask-image:linear-gradient(transparent,#000 32%,#000 86%,transparent)}
@@ -76,3 +73,15 @@ body{margin:0}
  .meter:not([hidden]){bottom:21%}
 }
 @media(prefers-reduced-motion:reduce){.horizon,.hero-car,.finale .wordmark{animation:none}}
+
+.stage[data-pov] .meter:not([hidden]){bottom:39%;right:var(--pad);background:none;padding:0;backdrop-filter:none}
+.stage[data-pov] .meter :is(output,small){position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+.stage[data-pov] .meter button{background:#120a05a6}
+.stage[data-pov] .shade{background:linear-gradient(#09060594,transparent 18%,transparent 86%,#05030589)}
+.stage[data-pov] .scroll{visibility:hidden}
+@media(max-aspect-ratio:1/1){.stage[data-pov] .meter:not([hidden]){bottom:45%;right:5%}}
+
+@media(min-aspect-ratio:1/1){
+.stage[data-pov] .turn{background:#0f0e0ab0;border-radius:40px;backdrop-filter:blur(6px)}
+.stage[data-pov] .meter:not([hidden]){bottom:45%;right:var(--pad)}
+}

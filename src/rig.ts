@@ -1,3 +1,4 @@
+import {reflectionFeed} from './model/mirrors'
 import * as T from 'three'
 import {RGBELoader} from 'three/examples/jsm/loaders/RGBELoader.js'
 import {materials,PI,sin,cos} from './model/parts'
@@ -149,8 +150,9 @@ export function createRig(canvas:HTMLCanvasElement,request:()=>void,desert?:T.Te
   body(car,p)
   const face=nose(car,p)
   const hinge=tailgate(car,p)
-  const rear=cabin(car,p)
-  const left=door(car,p,1),right=door(car,p,-1)
+  const mirrors=reflectionFeed()
+  const {rear,steering,updateInstruments}=cabin(car,p,mirrors)
+  const left=door(car,p,1,mirrors),right=door(car,p,-1,mirrors)
   scene.add(car)
   renderer.shadowMap.needsUpdate=true
   const camera=new T.PerspectiveCamera(26,1,.03,120)
@@ -165,7 +167,7 @@ export function createRig(canvas:HTMLCanvasElement,request:()=>void,desert?:T.Te
     }
     sky.dispose()
   })
-  return {renderer,scene,camera,key,rim,glow,car,p,rear,left,right,face,hinge,sunset,
+  return {renderer,scene,camera,key,rim,glow,car,p,rear,steering,updateInstruments,mirrors,left,right,face,hinge,sunset,
     dispose(){
       scene.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();o.material.map?.dispose();o.material.normalMap?.dispose();o.material.dispose()}})
       glowMap.dispose()
