@@ -37,8 +37,10 @@ export function drive(canvas:HTMLCanvasElement){
   const desert=new T.TextureLoader().load(new URL('./dusk.webp',import.meta.url).href,invalidate)
   desert.colorSpace=T.SRGBColorSpace
   const rig=createRig(canvas,invalidate,desert)
-  const {renderer,camera,scene,key,rim,glow,p,car,left,right,rear}=rig
+  const {renderer,camera,scene,key,rim,glow,p,car,steering,left,right,rear}=rig
   const stage=canvas.parentElement!
+  const driver=new T.PerspectiveCamera(75,1,.025,7)
+  const steeringOrigin=steering.quaternion.clone()
   let road:ReturnType<typeof trail>|undefined
   const kit=campsite(car,p)
   const lOrigin=left.position.clone(),rOrigin=right.position.clone()
@@ -56,7 +58,7 @@ export function drive(canvas:HTMLCanvasElement){
   rim.position.set(4,2,-3)
   p.paint.color.set(0xf75b0a)
   let w=0,h=0,section=0,mx=0,my=0,px=0,py=0,headlights=true,flipped=false
-  let cruise=0,doorAngle=0,seatAngle=0,lastSection=-1
+  let inDrive=false,cruise=0,doorAngle=0,seatAngle=0,lastSection=-1
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   function draw(now:number){
     raf=0
@@ -73,10 +75,36 @@ export function drive(canvas:HTMLCanvasElement){
       canvas.style.opacity="1"
       stage.style.setProperty("--hero","0")
       stage.style.setProperty("--wipe","110%")
-      road.render(renderer,w,h,clamp((section-2.49)/1.45,0,1),px,stage)
+      // Render the moving trail, then the actual vehicle interior from the driver's seat.
+      const {turn,jolt,mirror}=road.render(renderer,w,h,clamp((section-2.49)/1.45,0,1),px,stage)
+      inDrive=true
+      rig.mirrors.show(mirror)
+      const speed=Math.round(12+clamp((section-2.49)*1.42,0,1)*73+6*Math.sin(section*13))
+      rig.updateInstruments(clamp((section-2.49)/1.45,0,1),turn,speed)
+      // Restore cockpit lighting even on a deep link directly into the drive.
+      key.color.copy(dayKey);key.intensity=1.91
+      rim.color.copy(dayRim);rim.intensity=2.32
+      scene.environmentIntensity=.82
+      renderer.toneMappingExposure=.98
+      driver.aspect=w/h
+      driver.fov=driver.aspect<1.02?96:clamp(80-3*driver.aspect,66,78)
+      driver.position.set(.216,1.621+jolt*.42,.347+turn*.012)
+      driver.rotation.set((driver.aspect<1.02?-.072:-.115)+jolt*.32+py*.035,Math.PI/2-(driver.aspect<1.02?.126:.013)+px*.071,turn*.029+jolt*.31,'YXZ')
+      driver.updateProjectionMatrix()
+      steering.quaternion.copy(steeringOrigin)
+      steering.rotateZ(-turn*1.34+jolt*.81)
+      suspension.rotation.set(0,0,0)
+      suspension.position.y=0
+      dust.update(0,0,canvas.height)
+      renderer.autoClear=false
+      renderer.clearDepth()
+      renderer.render(scene,driver)
+      renderer.autoClear=true
       if(follow)invalidate()
       return
     }
+    if(inDrive){rig.mirrors.hide();rig.updateInstruments(0,0,0);inDrive=false}
+    steering.quaternion.copy(steeringOrigin)
     const i=shots.findIndex((_,k)=>k===shots.length-2||shots[k+1][0]>section)
     const a=shots[i],b=shots[i+1]
     const t=smoothstep(section,a[0],b[0])

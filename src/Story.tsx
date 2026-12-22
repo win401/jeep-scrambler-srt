@@ -17,7 +17,7 @@ const stops=[0,1,2,5,7]
 const unit=(x:number)=>Math.max(0,Math.min(1,x))
 const range=()=>Math.max(1,document.documentElement.scrollHeight-innerHeight)
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
-const stopIndex=()=>Math.max(0,scenes.findIndex(s=>s.id===location.hash.slice(1)))
+const stopIndex=()=>location.hash==='#cockpit'?2:Math.max(0,scenes.findIndex(s=>s.id===location.hash.slice(1)))
 function jump(i:number,instant=false){
   const index=(i+scenes.length)%scenes.length
   const top=range()*stops[index]/7
@@ -127,11 +127,17 @@ export default function Story(){
       }
     }
     function fullscreen(){setFull(Boolean(document.fullscreenElement))}
-    if(location.hash)jump(index,true)
+    if(location.hash==='#cockpit')window.scrollTo({top:range()*2.88/7,behavior:'instant'})
+    else if(location.hash)jump(index,true)
     scroll()
     now=goal
+    function resizeScene(){
+      // Preserve the shot as mobile browser chrome expands and collapses.
+      if(!ride.current)window.scrollTo({top:range()*goal/7,behavior:'instant'})
+      scroll()
+    }
     window.addEventListener('scroll',scroll,{passive:true})
-    window.addEventListener('resize',scroll)
+    window.addEventListener('resize',resizeScene)
     window.addEventListener('wheel',stop,{passive:true})
     window.addEventListener('touchmove',stop,{passive:true})
     window.addEventListener('pointermove',point)
@@ -139,7 +145,7 @@ export default function Story(){
     document.addEventListener('fullscreenchange',fullscreen)
     return ()=>{
       window.removeEventListener('scroll',scroll)
-      window.removeEventListener('resize',scroll)
+      window.removeEventListener('resize',resizeScene)
       window.removeEventListener('wheel',stop)
       window.removeEventListener('touchmove',stop)
       window.removeEventListener('pointermove',point)
@@ -187,7 +193,6 @@ export default function Story(){
       <div className="terrain" aria-hidden="true">OFF ROAD</div>
       <div className="poster" aria-hidden="true"><div className="hero-car"><div/><i/><i/></div></div>
       <canvas ref={canvas} aria-label="주황색 Jeep Wrangler Scrambler SRT 콘셉트"/>
-      <div className="cockpit" aria-hidden="true"/>
       <canvas className="air" aria-hidden="true"/>
       <div className="shade"/>
       <div className="cut"/>
